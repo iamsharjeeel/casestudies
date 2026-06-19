@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowRight } from "lucide-react";
 import { Button, ConicButton } from "@/components/ui/button";
 
@@ -29,6 +30,22 @@ const builtItems = [
 
 const quoteDevNote =
   "Note to dev: this is a paraphrased sentiment and should be replaced with a direct signed quote when available.";
+
+const HeroParticleField = dynamic(
+  () =>
+    import("@/components/three/hero-particle-field").then(
+      (mod) => mod.HeroParticleField,
+    ),
+  { ssr: false },
+);
+
+const CtaAmbientWave = dynamic(
+  () =>
+    import("@/components/three/cta-ambient-wave").then(
+      (mod) => mod.CtaAmbientWave,
+    ),
+  { ssr: false },
+);
 
 function usePrefersReducedMotion() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -284,27 +301,29 @@ function PipelineBoardMockup() {
           </div>
           <div className="font-mono text-[11px] text-primary">Synced</div>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {columns.map((column) => (
-            <div
-              key={column.title}
-              className="rounded-md border border-border/70 bg-background/75 p-3"
-            >
-              <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                {column.title}
+        <div className="overflow-x-auto pb-1">
+          <div className="grid min-w-[560px] grid-cols-4 gap-3 lg:min-w-full">
+            {columns.map((column) => (
+              <div
+                key={column.title}
+                className="min-w-[140px] rounded-[0.875rem] border border-border/70 bg-background/75 p-3"
+              >
+                <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                  {column.title}
+                </div>
+                <div className="space-y-2">
+                  {column.cards.map((card) => (
+                    <div
+                      key={card}
+                      className="rounded-[0.875rem] border border-border/70 bg-card px-2.5 py-2 text-[11px] text-foreground/90"
+                    >
+                      {card}
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="space-y-2">
-                {column.cards.map((card) => (
-                  <div
-                    key={card}
-                    className="rounded-sm border border-border/60 bg-card px-2.5 py-2 text-[11px] text-foreground/90"
-                  >
-                    {card}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -493,6 +512,17 @@ function FinalCtaSection() {
   return (
     <section id="contact" className="relative isolate w-full overflow-hidden py-20 md:py-28">
       <div
+        className="absolute inset-0 -z-20"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to bottom, transparent 0%, black 18%, black 88%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, transparent 0%, black 18%, black 88%, transparent 100%)",
+        }}
+      >
+        <CtaAmbientWave />
+      </div>
+      <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 top-6 -z-10 h-[420px] w-[420px] animate-orb-float rounded-full opacity-65"
         style={{
@@ -550,6 +580,18 @@ export function NewtownCaseStudyPage() {
   return (
     <main>
       <section className="relative isolate overflow-hidden pt-28 md:pt-32">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            zIndex: -15,
+            WebkitMaskImage:
+              "linear-gradient(to bottom, black 0%, black 72%, transparent 100%)",
+            maskImage:
+              "linear-gradient(to bottom, black 0%, black 72%, transparent 100%)",
+          }}
+        >
+          <HeroParticleField />
+        </div>
         <div className="absolute inset-0 -z-30 mesh-bg" aria-hidden="true" />
         <div
           className="absolute inset-0 -z-20 grid-overlay opacity-60"

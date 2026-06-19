@@ -1,6 +1,5 @@
-export { metadata } from "./metadata";
-import { NewtownCaseStudyPage } from "./page-client";
+import { permanentRedirect } from "next/navigation";
 
 export default function NewtownPerformanceInstituteCaseStudy() {
-  return <NewtownCaseStudyPage />;
+  permanentRedirect("/npi");
 }
