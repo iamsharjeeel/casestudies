@@ -6,7 +6,8 @@ Standalone case study pages for [Voxility.ai](https://voxility.ai), built with t
 
 | Route | Description |
 |-------|-------------|
-| `/case-studies/newtown-performance-institute` | Newtown Performance Institute — sports & athletic performance case study |
+| `/npi` | Newtown Performance Institute — sports & athletic performance case study |
+| `/case-studies/newtown-performance-institute` | Legacy route that permanently redirects to `/npi` |
 | `/` | Redirects to the NPI case study |
 
 ## Development
@@ -24,8 +25,11 @@ npm start
 app/
   globals.css                          # Design tokens + utility classes
   layout.tsx                           # Root layout, fonts, theme
+  npi/
+    page.tsx                           # NPI case study route
+    metadata.ts                        # Canonical + Open Graph metadata for /npi
   case-studies/newtown-performance-institute/
-    page.tsx                           # Case study page
+    page.tsx                           # Legacy route redirect -> /npi
 components/
   site-header.tsx                      # Glass nav + footer
   section.tsx                          # Two-column content sections
@@ -34,9 +38,22 @@ components/
   stat-grid.tsx                        # Scope stat cards
   cta-section.tsx                      # Closing CTA block
   theme-provider.tsx / theme-toggle.tsx
+  three/                               # Ambient Three.js visual layers
+    hero-particle-field.tsx
+    cta-ambient-wave.tsx
   ui/button.tsx
 public/brand/voxility-color.svg
 ```
+
+## Three.js ambient layers
+
+- Dependency: `three` (installed in `package.json`)
+- Rendering strategy: client-only with `next/dynamic(..., { ssr: false })`
+- Scope: used only in the NPI case study hero and footer CTA sections
+- Performance safeguards:
+  - disables on low-end devices (`navigator.hardwareConcurrency < 4`)
+  - disables when `prefers-reduced-motion: reduce` is set
+  - caps animation to 60fps and disposes renderer/geometry on unmount
 
 ---
 
