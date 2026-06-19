@@ -301,27 +301,29 @@ function PipelineBoardMockup() {
           </div>
           <div className="font-mono text-[11px] text-primary">Synced</div>
         </div>
-        <div className="grid w-full grid-cols-4 gap-3">
+        <div className="min-w-full max-w-none">
+          <div className="grid w-full [grid-template-columns:repeat(4,minmax(160px,1fr))] gap-3">
           {columns.map((column) => (
             <div
               key={column.title}
-              className="min-w-0 rounded-[0.875rem] border border-border/70 bg-background/75 p-3"
+              className="min-w-[160px] shrink-0 rounded-[0.875rem] border border-border/70 bg-background/75 p-3"
             >
-              <div className="mb-3 whitespace-normal break-words font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              <div className="mb-3 whitespace-normal break-normal font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                 {column.title}
               </div>
               <div className="space-y-2">
                 {column.cards.map((card) => (
                   <div
                     key={card}
-                    className="rounded-[0.875rem] border border-[#e5e7eb] bg-white p-3 text-[11px] text-slate-700 shadow-[0_2px_8px_rgba(0,0,0,0.06)] transition-all duration-[250ms] ease-[cubic-bezier(0.4,0,0.2,1)] hover:cursor-pointer hover:scale-[1.02] hover:-translate-y-1 hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.12)]"
+                    className="min-w-[140px] rounded-[0.875rem] border border-[#e5e7eb] bg-white p-3 text-[11px] text-slate-700 whitespace-normal break-normal shadow-[0_2px_8px_rgba(0,0,0,0.06)] transition-all duration-[250ms] ease-[cubic-bezier(0.4,0,0.2,1)] hover:cursor-pointer hover:scale-[1.02] hover:-translate-y-1 hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.12)]"
                   >
-                    <span className="whitespace-normal break-words">{card}</span>
+                    <span className="whitespace-normal break-normal">{card}</span>
                   </div>
                 ))}
               </div>
             </div>
           ))}
+          </div>
         </div>
       </div>
     </div>
@@ -719,7 +721,7 @@ export function NewtownCaseStudyPage() {
                 </p>
                 <BuiltList />
               </Reveal>
-              <div className="grid gap-6 xl:grid-cols-2">
+              <div className="grid gap-6">
                 <Reveal>
                   <PipelineBoardMockup />
                 </Reveal>
