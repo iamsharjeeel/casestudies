@@ -11,11 +11,11 @@ type ScopeStat = {
 };
 
 const scopeStats: ScopeStat[] = [
-  { value: 3, label: "Pipelines Built" },
+  { value: 3, label: "Pipelines Deployed" },
   { value: 2, label: "Business Units Systemized" },
-  { value: 4, label: "Ad Programs Launched" },
+  { value: 4, label: "Ad Programs Live" },
   { value: 1, label: "Month to Full Deployment" },
-  { value: "Ongoing", label: "Technical Partnership" },
+  { value: "Ongoing", label: "Active Partnership" },
 ];
 
 const builtItems = [
@@ -553,22 +553,31 @@ function FinalCtaSection() {
               className="max-w-[20ch] text-4xl font-semibold tracking-tight text-foreground md:text-[4rem]"
               style={{ lineHeight: 1.02, letterSpacing: "-0.035em" }}
             >
-              Build the system before you scale the spend.
+              Ready to stop guessing and start converting?
             </h2>
           </Reveal>
           <Reveal delayMs={80}>
             <p className="mt-6 max-w-[58ch] text-lg leading-relaxed text-muted-foreground">
-              Voxility architects, implements, and manages revenue systems for
-              appointment-driven operators who need tighter conversion from first
-              click to closed client.
+              We build the exact revenue architecture you just read about —
+              pipelines, automation, paid acquisition, and team training.
+              Done-for-you, deployed in weeks, not months.
             </p>
           </Reveal>
           <Reveal delayMs={120}>
-            <div className="mt-10">
-              <ConicButton href="https://voxility.ai#contact" size="lg" external>
-                Book a Strategy Call
-              </ConicButton>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Button href="https://voxility.ai#contact" external size="lg">
+                Book a Free 20-Min Call →
+              </Button>
+              <a
+                href="#vsl-video"
+                className="relative inline-flex items-center justify-center gap-2 rounded-md font-medium tracking-tight transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 whitespace-nowrap select-none h-14 px-10 text-lg border border-primary text-primary hover:bg-primary/10"
+              >
+                See How It Works ↓
+              </a>
             </div>
+            <p className="mt-4 text-sm text-muted-foreground">
+              We only take 3 new clients per month. Spots fill fast.
+            </p>
           </Reveal>
         </div>
       </div>
@@ -617,19 +626,67 @@ export function NewtownCaseStudyPage() {
           }}
         />
 
-        <div className="container relative mx-auto max-w-[1320px] px-5 pb-20 md:px-8 md:pb-24">
+        <div className="w-full" style={{ background: "#0a0a0b" }}>
+          <div className="container mx-auto max-w-[1320px] px-5 py-10 text-center md:px-8 md:py-14">
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.25em] text-primary">
+              Watch Before You Read
+            </p>
+            <div className="mx-auto w-full max-w-[860px]">
+              <div className="relative" style={{ paddingBottom: "56.25%" }}>
+                {/* TODO: insert VSL video URL here */}
+                <iframe
+                  id="vsl-video"
+                  src=""
+                  title="VSL Video"
+                  className="absolute inset-0 h-full w-full rounded-[0.875rem]"
+                  style={{ border: "1px solid rgba(255,255,255,0.1)" }}
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  allowFullScreen
+                />
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[0.875rem] bg-black/60">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary shadow-glow">
+                    <svg
+                      width="28"
+                      height="28"
+                      viewBox="0 0 24 24"
+                      fill="white"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p className="mt-5 text-sm text-muted-foreground">
+              3-minute breakdown of exactly how we did it.
+            </p>
+          </div>
+        </div>
+
+        <div className="letterbox-divider" aria-hidden="true" />
+
+        <div className="container relative mx-auto max-w-[1320px] px-5 pb-20 pt-10 md:px-8 md:pb-24 md:pt-14">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <div className="mb-5 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
                 <span className="inline-block h-px w-6 bg-gradient-to-r from-primary to-transparent" />
                 CASE STUDY / SPORTS PERFORMANCE
               </div>
-              <AnimatedHeroHeadline text="From scattered systems to a revenue engine that closes." />
+              <AnimatedHeroHeadline text="We turned a leaking funnel into a membership machine. Here's every system we built." />
               <p className="mt-7 max-w-[56ch] text-lg leading-relaxed text-muted-foreground md:text-[21px]">
-                Newtown Performance Institute needed one operating system for
-                lead flow, follow-up, and booking. Voxility rebuilt the stack,
-                launched the acquisition channels, and trained the team to run it.
+                NPI had leads. They didn&apos;t have a system. Voxility fixed
+                the architecture — pipelines, paid ads, follow-up, booking —
+                and deployed it in 4 weeks.
               </p>
+              <div className="mt-8">
+                <ConicButton href="https://voxility.ai#contact" external>
+                  See If We Can Do This For You →
+                </ConicButton>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Free 20-min strategy call. No pitch decks.
+                </p>
+              </div>
             </div>
             <Reveal className="lg:col-span-5" delayMs={220} threshold={0.1}>
               <HeroPipelineVisual />
@@ -693,6 +750,30 @@ export function NewtownCaseStudyPage() {
                   <li>• Inconsistent follow-up timing and ownership.</li>
                   <li>• Paid traffic running without closed-loop reporting.</li>
                 </ul>
+              </div>
+              <div className="grid grid-cols-1 overflow-hidden rounded-[0.875rem] border border-border/70 shadow-card sm:grid-cols-2">
+                <div className="bg-card p-5">
+                  <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+                    Before Voxility
+                  </div>
+                  <ul className="space-y-2 text-[13px] text-foreground/80">
+                    <li>• Leads falling through the cracks</li>
+                    <li>• Staff chasing contacts manually</li>
+                    <li>• Paid ads running blind</li>
+                    <li>• No idea what&apos;s working</li>
+                  </ul>
+                </div>
+                <div className="bg-card/60 p-5 sm:border-l sm:border-border/70">
+                  <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-primary">
+                    After Voxility
+                  </div>
+                  <ul className="space-y-2 text-[13px] text-foreground/80">
+                    <li>• Every lead tracked by source and stage</li>
+                    <li>• Automated follow-up from inquiry to trial</li>
+                    <li>• Attribution tied to bookings and revenue</li>
+                    <li>• Full team visibility in one dashboard</li>
+                  </ul>
+                </div>
               </div>
             </Reveal>
           </div>
@@ -795,23 +876,29 @@ export function NewtownCaseStudyPage() {
           <Reveal>
             <div className="rounded-[0.875rem] border border-border/70 bg-card p-6 shadow-card md:p-7">
               <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                Looking at your own funnel?
+                Your Funnel
               </div>
+              <h3
+                className="mt-3 text-2xl font-semibold tracking-tight text-foreground"
+                style={{ letterSpacing: "-0.02em" }}
+              >
+                Your funnel has the same gaps NPI had.
+              </h3>
               <p className="mt-3 max-w-[66ch] text-[15px] leading-relaxed text-muted-foreground">
-                If lead volume is present but conversion is uneven, the gap is
-                usually architecture. We can map your current funnel and show you
-                exactly where revenue is leaking.
+                Most gyms, studios, and performance facilities we talk to have
+                one thing in common: leads are coming in, but conversion is
+                inconsistent. The problem is never the offer. It&apos;s always
+                the system. We&apos;ll audit your current setup in 20 minutes
+                and tell you exactly what to fix.
               </p>
               <div className="mt-5">
-                <Button
-                  href="https://voxility.ai#contact"
-                  external
-                  variant="secondary"
-                  className="h-10 px-5 text-sm"
-                >
-                  Request a Funnel Diagnostic
+                <Button href="https://voxility.ai#contact" external>
+                  Book a Free Funnel Audit →
                 </Button>
               </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                20 minutes. No sales deck. Just a clear diagnosis.
+              </p>
             </div>
           </Reveal>
         </div>
@@ -822,7 +909,7 @@ export function NewtownCaseStudyPage() {
       <section className="w-full py-20 md:py-24">
         <div className="container mx-auto max-w-[1320px] px-5 md:px-8">
           <Reveal scaleFrom={0.97} translateY={10}>
-            <div className="gradient-border rounded-[0.875rem]">
+            <div className="gradient-border rounded-[0.875rem] shadow-[0_8px_40px_rgba(0,0,0,0.18)]">
               <figure className="rounded-[0.875rem] bg-card p-8 shadow-card md:p-12">
                 <div className="flex items-start gap-5">
                   <div
@@ -837,7 +924,7 @@ export function NewtownCaseStudyPage() {
                       now know exactly where each lead is, what happens next, and
                       who owns the next action.&rdquo;
                     </blockquote>
-                    <figcaption className="mt-7 border-t border-border/50 pt-5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                    <figcaption className="mt-7 border-t border-border/50 pt-5 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground italic">
                       Leadership Team, Newtown Performance Institute
                     </figcaption>
                   </div>

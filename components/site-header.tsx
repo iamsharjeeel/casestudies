@@ -25,7 +25,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <ConicButton href="https://voxility.ai#contact" external>
-            Book a call
+            Book a Free Call
           </ConicButton>
         </div>
       </div>
