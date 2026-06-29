@@ -1,0 +1,92 @@
+:root {
+  --orange: #F4501E;
+  --orange-dim: rgba(244, 80, 30, 0.08);
+  --dark: #0D0D0D;
+  --dark-surface: #1A1A1A;
+  --dark-border: rgba(255,255,255,0.08);
+  --off-white: #F5F5F3;
+  --border: #E8E8E6;
+  --text: #111111;
+  --muted: #777777;
+}
+
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  animation: grain-shift 0.5s steps(1) infinite;
+}
+
+@keyframes grain-shift {
+  0%,100% { transform: translate(0,0); }
+  20% { transform: translate(-3%,-4%); }
+  40% { transform: translate(4%,2%); }
+  60% { transform: translate(-2%,5%); }
+  80% { transform: translate(3%,-3%); }
+}
+
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--orange);
+  z-index: 10000;
+  transform-origin: left;
+  width: 100%;
+}
+
+.pin-spacer-override { overflow: visible !important; }
+
+.orange-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.orange-underline::after {
+  content: '';
+  display: block;
+  height: 3px;
+  background: var(--orange);
+  transform: scaleX(0);
+  animation: underline-reveal 0.5s 0.9s cubic-bezier(0.23,1,0.32,1) forwards;
+  transform-origin: left;
+}
+
+@keyframes underline-reveal {
+  to { transform: scaleX(1); }
+}
+
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.marquee-left {
+  animation: marquee-left 30s linear infinite;
+}
+
+.marquee-right {
+  animation: marquee-right 30s linear infinite;
+}
+
+.marquee-left:hover,
+.marquee-right:hover {
+  animation-play-state: paused;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

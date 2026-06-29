@@ -1,82 +1,94 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-interface StatItem {
-  numericValue: number | null
-  displayValue: string
+gsap.registerPlugin(ScrollTrigger)
+
+interface Stat {
+  value: number | null
   label: string
+  display: string
 }
 
-const STATS: StatItem[] = [
-  { numericValue: 1, displayValue: '1', label: 'Funnel Built' },
-  { numericValue: 1, displayValue: '1', label: 'CRM System' },
-  { numericValue: 8, displayValue: '8', label: 'Automations Live' },
-  { numericValue: null, displayValue: 'Ongoing', label: 'Monthly Retainer' },
+const STATS: Stat[] = [
+  { value: 1, label: 'Funnel Built', display: '1' },
+  { value: 1, label: 'CRM Centralised', display: '1' },
+  { value: 8, label: 'Automations Live', display: '8' },
+  { value: null, label: 'Monthly Retainer', display: 'Ongoing' },
 ]
 
 export default function StatsBar() {
+  const sectionRef = useRef<HTMLDivElement>(null)
   const numRefs = useRef<(HTMLSpanElement | null)[]>([])
+  const colRefs = useRef<(HTMLDivElement | null)[]>([])
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    import('gsap').then(({ gsap }) => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
-        gsap.registerPlugin(ScrollTrigger)
-
+    const st = ScrollTrigger.create({
+      trigger: sectionRef.current,
+      start: 'top 50%',
+      once: true,
+      onEnter: () => {
         STATS.forEach((stat, i) => {
-          if (stat.numericValue === null) return
-          const el = numRefs.current[i]
-          if (!el) return
+          const col = colRefs.current[i]
+          if (!col) return
 
-          const counter = { val: 0 }
-          const target = stat.numericValue
+          if (!prefersReducedMotion) {
+            gsap.fromTo(col, { opacity: 0, y: 20 }, {
+              opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', delay: i * 0.15,
+            })
+          }
 
-          gsap.to(counter, {
-            val: target,
-            duration: 1.5,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 88%',
-              once: true,
-            },
-            onUpdate() {
-              el.textContent = Math.round(counter.val).toString()
-            },
-            onComplete() {
-              el.textContent = target.toString()
-            },
-          })
+          if (stat.value !== null && !prefersReducedMotion) {
+            const span = numRefs.current[i]
+            if (!span) return
+            gsap.to({ val: 0 }, {
+              val: stat.value,
+              duration: 1.5,
+              ease: 'power2.out',
+              delay: i * 0.15,
+              onUpdate: function () {
+                span.textContent = Math.round(this.targets()[0].val).toString()
+              },
+            })
+          }
         })
-      })
+      },
     })
+
+    return () => st.kill()
   }, [])
 
   return (
-    <section className="bg-[#F7F7F5] border-y border-[#E5E5E5] py-12">
-      <div className="max-w-4xl mx-auto px-4">
-        <div className="grid grid-cols-2 md:grid-cols-4">
-          {STATS.map((stat, i) => (
+    <div
+      ref={sectionRef}
+      className="py-14 border-y"
+      style={{ background: 'var(--off-white)', borderColor: 'var(--border)' }}
+    >
+      <div className="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x" style={{ borderColor: 'var(--border)' }}>
+        {STATS.map((stat, i) => (
+          <div
+            key={stat.label}
+            ref={(el) => { colRefs.current[i] = el }}
+            className="flex-1 text-center px-8 py-8 md:py-0"
+          >
             <div
-              key={stat.label}
-              className={`flex flex-col items-center text-center py-4 px-6 ${
-                i < STATS.length - 1 ? 'md:border-r md:border-[#E5E5E5]' : ''
-              }`}
+              className="font-black tracking-tight"
+              style={{ fontSize: 'clamp(2.5rem,4vw,4rem)', color: 'var(--orange)' }}
             >
-              <span className="text-4xl font-extrabold text-[#F4501E] tabular-nums">
-                {stat.numericValue !== null ? (
-                  <span ref={el => { numRefs.current[i] = el }}>0</span>
-                ) : (
-                  stat.displayValue
-                )}
+              <span ref={(el) => { numRefs.current[i] = el }}>
+                {stat.display}
               </span>
-              <span className="text-sm text-gray-500 mt-1">/ {stat.label}</span>
             </div>
-          ))}
-        </div>
+            <div className="text-[13px] mt-1 font-medium" style={{ color: 'var(--muted)' }}>
+              {stat.label}
+            </div>
+          </div>
+        ))}
       </div>
-    </section>
+    </div>
   )
 }
