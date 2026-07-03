@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import Image from 'next/image'
 import * as THREE from 'three'
 
 export default function PhoneChat() {
@@ -102,8 +103,14 @@ export default function PhoneChat() {
       <div className="relative w-72 rounded-3xl border border-white/20 bg-[#1C1C1C] p-4 mx-auto shadow-2xl" style={{ zIndex: 10 }}>
         {/* Header row */}
         <div className="flex items-center gap-2 pb-3 border-b border-white/10">
-          <div className="w-8 h-8 rounded-full bg-[#F4501E] flex items-center justify-center text-white text-xs font-bold shrink-0">
-            X
+          <div className="w-8 h-8 rounded-full bg-[#FEF0EB] flex items-center justify-center shrink-0 overflow-hidden">
+            <Image
+              src="/brand/voxility-icon.svg"
+              alt=""
+              width={18}
+              height={18}
+              aria-hidden="true"
+            />
           </div>
           <div>
             <p className="text-white text-sm font-semibold leading-none">Xovera</p>
