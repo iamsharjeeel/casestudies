@@ -16,15 +16,29 @@ const STATS: StatItem[] = [
 ]
 
 export default function StatsBar() {
+  const sectionRef = useRef<HTMLElement | null>(null)
   const numRefs = useRef<(HTMLSpanElement | null)[]>([])
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const section = sectionRef.current
+    if (!section) return
 
-    import('gsap').then(({ gsap }) => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
-        gsap.registerPlugin(ScrollTrigger)
+    let triggered = false
 
+    function animateIn() {
+      if (triggered) return
+      triggered = true
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        STATS.forEach((stat, i) => {
+          if (stat.numericValue === null) return
+          const el = numRefs.current[i]
+          if (el) el.textContent = stat.numericValue.toString()
+        })
+        return
+      }
+
+      import('gsap').then(({ gsap }) => {
         STATS.forEach((stat, i) => {
           if (stat.numericValue === null) return
           const el = numRefs.current[i]
@@ -37,11 +51,6 @@ export default function StatsBar() {
             val: target,
             duration: 1.5,
             ease: 'power2.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 88%',
-              once: true,
-            },
             onUpdate() {
               el.textContent = Math.round(counter.val).toString()
             },
@@ -51,11 +60,34 @@ export default function StatsBar() {
           })
         })
       })
-    })
+    }
+
+    // IntersectionObserver reacts to real viewport geometry, so the counters
+    // reliably animate in regardless of how the section entered view.
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return
+          animateIn()
+          observer.disconnect()
+        })
+      },
+      { threshold: 0.4 }
+    )
+    observer.observe(section)
+
+    // Belt-and-braces: environments that never dispatch a real intersection
+    // (e.g. full-page screenshot tools) would otherwise leave counters at 0.
+    const forceTimeout = window.setTimeout(animateIn, 2500)
+
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(forceTimeout)
+    }
   }, [])
 
   return (
-    <section className="bg-[#F7F7F5] border-y border-[#E5E5E5] py-12">
+    <section ref={sectionRef} className="bg-[#F7F7F5] border-y border-[#E5E5E5] py-12">
       <div className="max-w-4xl mx-auto px-4">
         <div className="grid grid-cols-2 md:grid-cols-4">
           {STATS.map((stat, i) => (

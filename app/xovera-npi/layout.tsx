@@ -13,6 +13,10 @@ export const metadata: Metadata = {
   title: 'NPI Case Study — Xovera',
   description:
     '486 leads booked in 4 weeks. See how Xovera turned Newtown Performance Institute\'s leaking funnel into a paying machine — automatically.',
+  icons: {
+    icon: '/brand/voxility-icon.svg',
+    shortcut: '/brand/voxility-icon.svg',
+  },
 }
 
 export default function XoveraNpiLayout({

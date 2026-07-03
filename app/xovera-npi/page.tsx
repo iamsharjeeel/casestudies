@@ -2,14 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import HeroVideo from './components/HeroVideo'
 import StatsBar from './components/StatsBar'
 import PhoneChat from './components/PhoneChat'
 import ResultsStats from './components/ResultsStats'
 import FAQAccordion from './components/FAQAccordion'
-
-gsap.registerPlugin(ScrollTrigger)
+import IntakeModal from './components/IntakeModal'
 
 // ─── SVG icon helpers ────────────────────────────────────────────────────────
 
@@ -78,28 +76,11 @@ function OrangeChip({ icon }: { icon: React.ReactNode }) {
   )
 }
 
-// ─── Form state type ──────────────────────────────────────────────────────────
-
-interface FormData {
-  name: string
-  email: string
-  gymName: string
-  phone: string
-  leadsPerMonth: string
-}
-
 // ─── Main page component ──────────────────────────────────────────────────────
 
 export default function XoveraNpiPage() {
   const [announcementVisible, setAnnouncementVisible] = useState(true)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    gymName: '',
-    phone: '',
-    leadsPerMonth: '',
-  })
+  const [ctaModalOpen, setCtaModalOpen] = useState(false)
 
   // Refs for hero entrance animation
   const heroEyebrowRef = useRef<HTMLParagraphElement>(null)
@@ -126,54 +107,55 @@ export default function XoveraNpiPage() {
         { opacity: 0, y: 30 },
         { opacity: 1, y: 0, duration: 0.6, stagger: 0.15, ease: 'power2.out', delay: 0.2 }
       )
-
-      // Section heading fade-ups
-      gsap.utils.toArray<HTMLElement>('[data-gsap="fade-up"]').forEach(el => {
-        gsap.fromTo(
-          el,
-          { opacity: 0, y: 30 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.65,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: el, start: 'top 87%', once: true },
-          }
-        )
-      })
-
-      // Staggered card groups
-      gsap.utils.toArray<HTMLElement>('[data-gsap-group]').forEach(group => {
-        const cards = group.querySelectorAll<HTMLElement>('[data-gsap-card]')
-        gsap.fromTo(
-          cards,
-          { opacity: 0, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            stagger: 0.15,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: group, start: 'top 82%', once: true },
-          }
-        )
-      })
     }
+
+    // Section reveals use IntersectionObserver rather than scroll-position math:
+    // it fires based on actual viewport geometry, so it can't get stuck showing
+    // permanently-empty sections the way scroll-offset triggers can (e.g. when a
+    // page is captured/rendered without dispatching real incremental scroll events).
+    document.querySelectorAll<HTMLElement>('[data-gsap-group]').forEach(group => {
+      group.querySelectorAll<HTMLElement>('[data-gsap-card]').forEach((card, i) => {
+        card.style.transitionDelay = `${i * 0.12}s`
+      })
+    })
+
+    const revealObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return
+          const target = entry.target as HTMLElement
+          if (target.hasAttribute('data-gsap-group')) {
+            target.querySelectorAll('[data-gsap-card]').forEach(card => card.classList.add('is-visible'))
+          } else {
+            target.classList.add('is-visible')
+          }
+          revealObserver.unobserve(target)
+        })
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -10% 0px' }
+    )
+
+    document
+      .querySelectorAll<HTMLElement>('[data-gsap="fade-up"], [data-gsap-group]')
+      .forEach(el => revealObserver.observe(el))
+
+    // Belt-and-braces: some environments never fire a real intersection (e.g.
+    // full-page screenshot tools that render beyond the viewport without ever
+    // resizing/scrolling it). Force everything visible shortly after mount so
+    // content can never remain permanently hidden — a generous window still
+    // leaves plenty of room for the natural scroll-in reveal above.
+    const forceRevealTimeout = window.setTimeout(() => {
+      document
+        .querySelectorAll('[data-gsap="fade-up"], [data-gsap-card]')
+        .forEach(el => el.classList.add('is-visible'))
+      revealObserver.disconnect()
+    }, 2500)
 
     return () => {
-      ScrollTrigger.getAll().forEach(t => t.kill())
+      revealObserver.disconnect()
+      window.clearTimeout(forceRevealTimeout)
     }
   }, [])
-
-  function handleFormChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
-  function handleFormSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    // TODO: Replace with real endpoint (e.g. POST /api/demo-request)
-    console.log('Demo request:', formData)
-  }
 
   // Logo list for marquee
   const logos = [
@@ -188,7 +170,7 @@ export default function XoveraNpiPage() {
       {announcementVisible && (
         <div className="relative bg-[#F4501E] text-white text-center text-sm py-2 px-10">
           <span>★ New — NPI case study: 486 leads booked in 4 weeks. ·{' '}</span>
-          <a href="#results" className="underline font-medium hover:no-underline" onClick={() => setMobileMenuOpen(false)}>
+          <a href="#results" className="underline font-medium hover:no-underline">
             Read the story →
           </a>
           <button
@@ -208,57 +190,20 @@ export default function XoveraNpiPage() {
         <nav className="max-w-7xl mx-auto w-full px-4 md:px-8 flex items-center justify-between gap-6">
           {/* Logo */}
           <a href="/xovera-npi" className="flex items-center gap-2 shrink-0">
-            <div className="w-4 h-4 rounded-sm bg-[#F4501E]" aria-hidden="true" />
+            <img src="/brand/voxility-icon.svg" alt="" aria-hidden="true" className="w-5 h-5" draggable={false} />
             <span className="font-bold text-[#111111] text-lg tracking-tight">Xovera</span>
           </a>
 
-          {/* Center links — desktop */}
-          <div className="hidden md:flex items-center gap-8">
-            {['Features', 'Integrations', 'Services', 'Alternatives', 'Blog'].map(link => (
-              <a key={link} href="#" className="text-sm text-gray-600 hover:text-black transition-colors">
-                {link}
-              </a>
-            ))}
-          </div>
-
           {/* Right actions */}
           <div className="flex items-center gap-3 shrink-0">
-            <a href="#" className="hidden md:inline text-sm text-gray-600 hover:text-black transition-colors">
-              Log in
-            </a>
-            <a
-              href="#cta-form"
+            <button
+              onClick={() => setCtaModalOpen(true)}
               className="bg-[#F4501E] text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-[#D94318] transition-colors"
             >
               Get started
-            </a>
-            {/* Mobile hamburger */}
-            <button
-              onClick={() => setMobileMenuOpen(v => !v)}
-              className="md:hidden p-1 text-gray-600"
-              aria-label="Toggle menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                {mobileMenuOpen
-                  ? <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>
-                  : <><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></>
-                }
-              </svg>
             </button>
           </div>
         </nav>
-
-        {/* Mobile menu drawer */}
-        {mobileMenuOpen && (
-          <div className="absolute top-16 left-0 right-0 bg-white border-b border-gray-100 py-4 px-6 flex flex-col gap-4 md:hidden shadow-md z-50">
-            {['Features', 'Integrations', 'Services', 'Alternatives', 'Blog', 'Log in'].map(link => (
-              <a key={link} href="#" className="text-sm text-gray-700 hover:text-black" onClick={() => setMobileMenuOpen(false)}>
-                {link}
-              </a>
-            ))}
-          </div>
-        )}
       </header>
 
       {/* ── SECTION 2: Hero ─────────────────────────────────────────────── */}
@@ -301,12 +246,12 @@ export default function XoveraNpiPage() {
             >
               See How We Did It →
             </a>
-            <a
-              href="#cta-form"
+            <button
+              onClick={() => setCtaModalOpen(true)}
               className="border border-white/30 text-white font-semibold px-6 py-3 rounded-full hover:bg-white/10 transition-colors"
             >
               Book a Free Call
-            </a>
+            </button>
           </div>
           <p
             ref={heroTrustRef}
@@ -428,12 +373,12 @@ export default function XoveraNpiPage() {
                 ))}
               </div>
 
-              <a
-                href="#cta-form"
+              <button
+                onClick={() => setCtaModalOpen(true)}
                 className="inline-block mt-8 bg-[#F4501E] text-white font-semibold px-6 py-3 rounded-full hover:bg-[#D94318] transition-colors"
               >
                 See How to Answer a Lead Live →
-              </a>
+              </button>
             </div>
 
             {/* Right — phone mockup + Three.js canvas */}
@@ -569,9 +514,8 @@ export default function XoveraNpiPage() {
         </div>
       </section>
 
-      {/* ── SECTION 10: CTA / Lead Form ─────────────────────────────────── */}
+      {/* ── SECTION 10: CTA ──────────────────────────────────────────────── */}
       <section
-        id="cta-form"
         className="bg-[#111111] py-24"
         style={{ background: 'radial-gradient(ellipse at 30% 50%, rgba(244,80,30,0.08) 0%, transparent 60%), #111111' }}
       >
@@ -604,49 +548,26 @@ export default function XoveraNpiPage() {
 
             {/* Right — 2/5 */}
             <div className="md:col-span-2">
-              <div className="bg-white rounded-2xl p-8 shadow-lg">
-                <form onSubmit={handleFormSubmit} className="space-y-4">
-                  {[
-                    { label: 'Your name', name: 'name', type: 'text', placeholder: 'Jane Smith' },
-                    { label: 'Work email', name: 'email', type: 'email', placeholder: 'jane@yourgym.com' },
-                    { label: 'Gym / studio name', name: 'gymName', type: 'text', placeholder: 'Peak Performance Studio' },
-                    { label: 'Phone', name: 'phone', type: 'tel', placeholder: '+1 555 000 0000' },
-                  ].map(field => (
-                    <div key={field.name}>
-                      <label className="block text-sm text-gray-600 mb-1 font-medium">{field.label}</label>
-                      <input
-                        type={field.type}
-                        name={field.name}
-                        placeholder={field.placeholder}
-                        value={formData[field.name as keyof FormData]}
-                        onChange={handleFormChange}
-                        className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#F4501E] focus:border-transparent transition"
-                      />
-                    </div>
-                  ))}
-
-                  <div>
-                    <label className="block text-sm text-gray-600 mb-1 font-medium">How many leads per month</label>
-                    <select
-                      name="leadsPerMonth"
-                      value={formData.leadsPerMonth}
-                      onChange={handleFormChange}
-                      className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F4501E] focus:border-transparent transition bg-white"
-                    >
-                      <option value="">Select range</option>
-                      <option value="<50">&lt;50</option>
-                      <option value="50-200">50–200</option>
-                      <option value="200+">200+</option>
-                    </select>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full bg-[#F4501E] text-white font-semibold py-3 rounded-lg hover:bg-[#D94318] transition-colors text-sm mt-2"
-                  >
-                    Book my demo →
-                  </button>
-                </form>
+              <div className="bg-white rounded-2xl p-8 shadow-lg text-center" data-gsap="fade-up">
+                <img
+                  src="/brand/voxility-icon.svg"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-9 h-9 mx-auto"
+                  draggable={false}
+                />
+                <h3 className="text-lg font-bold text-[#111111] mt-4">
+                  See it live in 20 minutes
+                </h3>
+                <p className="text-gray-500 text-sm mt-2 leading-relaxed">
+                  Tell us a little about your gym and we&apos;ll book a time to walk through Xovera on a real lead.
+                </p>
+                <button
+                  onClick={() => setCtaModalOpen(true)}
+                  className="w-full bg-[#F4501E] text-white font-semibold py-3 rounded-lg hover:bg-[#D94318] transition-colors text-sm mt-6"
+                >
+                  Book my demo →
+                </button>
                 <p className="text-xs text-gray-400 text-center mt-3">
                   We&apos;ll only follow up about your demo request.
                 </p>
@@ -688,74 +609,19 @@ export default function XoveraNpiPage() {
       </section>
 
       {/* ── SECTION 13: Footer ──────────────────────────────────────────── */}
-      <footer className="bg-white border-t border-gray-100 pt-16 pb-12">
-        <div className="max-w-6xl mx-auto px-4">
-          {/* Newsletter row */}
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-12 border-b border-[#E5E5E5]">
-            <div>
-              <p className="text-sm font-semibold text-[#111111]">Get launch updates</p>
-              <p className="text-sm text-gray-500 mt-1">New gyms, new results, new features.</p>
-            </div>
-            <form
-              onSubmit={e => { e.preventDefault() }}
-              className="flex gap-2 w-full md:w-auto"
-            >
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="flex-1 md:w-64 border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#F4501E] focus:border-transparent"
-              />
-              <button
-                type="submit"
-                className="bg-[#F4501E] text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:bg-[#D94318] transition-colors whitespace-nowrap"
-              >
-                Subscribe
-              </button>
-            </form>
+      <footer className="bg-white border-t border-gray-100 py-10">
+        <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <img src="/brand/voxility-icon.svg" alt="" aria-hidden="true" className="w-4 h-4" draggable={false} />
+            <span className="font-bold text-[#111111] text-sm tracking-tight">Xovera</span>
           </div>
-
-          {/* 4-column link grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-12">
-            <div>
-              <p className="text-xs font-semibold text-[#111111] uppercase tracking-wider mb-3">Product</p>
-              <ul className="space-y-2">
-                {['Features', 'CRM', 'Ads', 'Integrations', 'Services', 'Get Started'].map(l => (
-                  <li key={l}><a href="#" className="text-sm text-gray-500 hover:text-black transition-colors">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#111111] uppercase tracking-wider mb-3">Solutions</p>
-              <ul className="space-y-2">
-                {['AI Receptionist', 'Widget Builder', 'AI Integrations', 'AI SDR', 'AI for Gyms'].map(l => (
-                  <li key={l}><a href="#" className="text-sm text-gray-500 hover:text-black transition-colors">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#111111] uppercase tracking-wider mb-3">Alternatives</p>
-              <ul className="space-y-2">
-                {['vs Broadly', 'vs Podium', 'vs Birdeye', 'vs Liveforce'].map(l => (
-                  <li key={l}><a href="#" className="text-sm text-gray-500 hover:text-black transition-colors">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#111111] uppercase tracking-wider mb-3">Company</p>
-              <ul className="space-y-2">
-                {['About', 'Careers', 'Help', 'Feedback'].map(l => (
-                  <li key={l}><a href="#" className="text-sm text-gray-500 hover:text-black transition-colors">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Copyright */}
-          <p className="text-xs text-gray-400 mt-12">
+          <p className="text-xs text-gray-400">
             © 2025 Xovera. All rights reserved.
           </p>
         </div>
       </footer>
+
+      <IntakeModal open={ctaModalOpen} onClose={() => setCtaModalOpen(false)} />
     </div>
   )
 }

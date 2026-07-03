@@ -14,22 +14,36 @@
   animation: xnpi-marquee-reverse 35s linear infinite;
 }
 
-/* Hide root site header/footer on the xovera-npi standalone landing page */
-header.glass-surface {
-  display: none !important;
-}
-footer.py-10 {
-  display: none !important;
-}
-
 /* Ensure the root body background doesn't bleed through */
 body {
   background-color: #ffffff;
+}
+
+/* Scroll-reveal: elements start hidden and fade/slide in once IntersectionObserver
+   flags them as visible (see page.tsx). IntersectionObserver reacts to actual
+   layout geometry rather than scroll-position math, so it can't get stuck. */
+[data-gsap="fade-up"],
+[data-gsap-card] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1), transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-gsap="fade-up"].is-visible,
+[data-gsap-card].is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .xnpi-marquee,
   .xnpi-marquee-reverse {
     animation: none;
+  }
+
+  [data-gsap="fade-up"],
+  [data-gsap-card] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

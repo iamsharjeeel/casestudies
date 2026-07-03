@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
-import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { SiteChromeFooter, SiteChromeHeader } from "@/components/site-chrome";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
@@ -45,9 +45,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <ThemeProvider>
-          <SiteHeader />
+          <SiteChromeHeader />
           {children}
-          <SiteFooter />
+          <SiteChromeFooter />
         </ThemeProvider>
       </body>
     </html>
