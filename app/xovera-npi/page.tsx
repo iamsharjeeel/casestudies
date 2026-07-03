@@ -8,6 +8,8 @@ import StatsBar from './components/StatsBar'
 import PhoneChat from './components/PhoneChat'
 import ResultsStats from './components/ResultsStats'
 import FAQAccordion from './components/FAQAccordion'
+import IntakeModal from './components/IntakeModal'
+import XoveraLogo from './components/XoveraLogo'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -88,11 +90,42 @@ interface FormData {
   leadsPerMonth: string
 }
 
+// ─── CTA button helper ────────────────────────────────────────────────────────
+
+function CTAButton({
+  children,
+  onClick,
+  variant = 'primary',
+  className = '',
+}: {
+  children: React.ReactNode
+  onClick: () => void
+  variant?: 'primary' | 'outline' | 'inline'
+  className?: string
+}) {
+  const base =
+    variant === 'primary'
+      ? 'bg-[#F4501E] text-white font-semibold rounded-full hover:bg-[#D94318] transition-colors'
+      : variant === 'outline'
+        ? 'border border-white/30 text-white font-semibold rounded-full hover:bg-white/10 transition-colors'
+        : 'inline-block bg-[#F4501E] text-white font-semibold rounded-full hover:bg-[#D94318] transition-colors'
+
+  const padding =
+    variant === 'inline' ? 'px-6 py-3' : variant === 'primary' ? 'px-4 py-2 text-sm' : 'px-6 py-3'
+
+  return (
+    <button type="button" onClick={onClick} className={`${base} ${padding} ${className}`}>
+      {children}
+    </button>
+  )
+}
+
 // ─── Main page component ──────────────────────────────────────────────────────
 
 export default function XoveraNpiPage() {
   const [announcementVisible, setAnnouncementVisible] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
   const [formData, setFormData] = useState<FormData>({
     name: '',
     email: '',
@@ -100,6 +133,8 @@ export default function XoveraNpiPage() {
     phone: '',
     leadsPerMonth: '',
   })
+
+  const openModal = () => setModalOpen(true)
 
   // Refs for hero entrance animation
   const heroEyebrowRef = useRef<HTMLParagraphElement>(null)
@@ -171,8 +206,7 @@ export default function XoveraNpiPage() {
 
   function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault()
-    // TODO: Replace with real endpoint (e.g. POST /api/demo-request)
-    console.log('Demo request:', formData)
+    openModal()
   }
 
   // Logo list for marquee
@@ -206,10 +240,8 @@ export default function XoveraNpiPage() {
       {/* ── SECTION 1: Nav ──────────────────────────────────────────────── */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-100 h-16 flex items-center">
         <nav className="max-w-7xl mx-auto w-full px-4 md:px-8 flex items-center justify-between gap-6">
-          {/* Logo */}
-          <a href="/xovera-npi" className="flex items-center gap-2 shrink-0">
-            <div className="w-4 h-4 rounded-sm bg-[#F4501E]" aria-hidden="true" />
-            <span className="font-bold text-[#111111] text-lg tracking-tight">Xovera</span>
+          <a href="/xovera-npi" className="shrink-0">
+            <XoveraLogo />
           </a>
 
           {/* Center links — desktop */}
@@ -221,18 +253,9 @@ export default function XoveraNpiPage() {
             ))}
           </div>
 
-          {/* Right actions */}
+          {/* Right actions — Get started only */}
           <div className="flex items-center gap-3 shrink-0">
-            <a href="#" className="hidden md:inline text-sm text-gray-600 hover:text-black transition-colors">
-              Log in
-            </a>
-            <a
-              href="#cta-form"
-              className="bg-[#F4501E] text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-[#D94318] transition-colors"
-            >
-              Get started
-            </a>
-            {/* Mobile hamburger */}
+            <CTAButton onClick={openModal}>Get started</CTAButton>
             <button
               onClick={() => setMobileMenuOpen(v => !v)}
               className="md:hidden p-1 text-gray-600"
@@ -249,10 +272,9 @@ export default function XoveraNpiPage() {
           </div>
         </nav>
 
-        {/* Mobile menu drawer */}
         {mobileMenuOpen && (
           <div className="absolute top-16 left-0 right-0 bg-white border-b border-gray-100 py-4 px-6 flex flex-col gap-4 md:hidden shadow-md z-50">
-            {['Features', 'Integrations', 'Services', 'Alternatives', 'Blog', 'Log in'].map(link => (
+            {['Features', 'Integrations', 'Services', 'Alternatives', 'Blog'].map(link => (
               <a key={link} href="#" className="text-sm text-gray-700 hover:text-black" onClick={() => setMobileMenuOpen(false)}>
                 {link}
               </a>
@@ -301,12 +323,9 @@ export default function XoveraNpiPage() {
             >
               See How We Did It →
             </a>
-            <a
-              href="#cta-form"
-              className="border border-white/30 text-white font-semibold px-6 py-3 rounded-full hover:bg-white/10 transition-colors"
-            >
+            <CTAButton onClick={openModal} variant="outline">
               Book a Free Call
-            </a>
+            </CTAButton>
           </div>
           <p
             ref={heroTrustRef}
@@ -428,12 +447,9 @@ export default function XoveraNpiPage() {
                 ))}
               </div>
 
-              <a
-                href="#cta-form"
-                className="inline-block mt-8 bg-[#F4501E] text-white font-semibold px-6 py-3 rounded-full hover:bg-[#D94318] transition-colors"
-              >
+              <CTAButton onClick={openModal} variant="inline" className="mt-8">
                 See How to Answer a Lead Live →
-              </a>
+              </CTAButton>
             </div>
 
             {/* Right — phone mockup + Three.js canvas */}
@@ -516,28 +532,32 @@ export default function XoveraNpiPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12" data-gsap-group>
             {[
               {
-                num: '1',
+                num: '01',
                 icon: <IconPipeline />,
                 title: 'Connect your tools',
-                body: "Linked NPI's CRM, calendar, Meta, and Google Ads in one place. No developer required.",
+                body: "Linked NPI's CRM, calendar, Meta, and Google Ads in one place. No developer required, live in hours.",
+                tags: 'GHL · Meta · Google',
               },
               {
-                num: '2',
+                num: '02',
                 icon: <IconBot />,
                 title: 'Xovera engages every lead',
                 body: 'Answers DMs, inbound calls, and ad clicks instantly. Qualifies, books, or routes in under 60 seconds.',
+                tags: 'SMS · Voice AI · Web chat',
               },
               {
-                num: '3',
+                num: '03',
                 icon: <IconCalendar />,
                 title: 'Tours and trials get booked',
                 body: "The AI answers membership questions, optimises for bookings, and logs directly into NPI's CRM.",
+                tags: 'Calendar · CRM sync · Reminders',
               },
               {
-                num: '4',
+                num: '04',
                 icon: <IconChart />,
                 title: 'You see members, not clicks',
                 body: 'Every interaction is tracked back to a booked member — so you know exactly which ads and channels fill your floor.',
+                tags: 'Attribution · Dashboard · ROI',
               },
             ].map(card => (
               <div key={card.num} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-left" data-gsap-card>
@@ -547,6 +567,7 @@ export default function XoveraNpiPage() {
                 </div>
                 <h3 className="font-bold text-[#111111] text-base">{card.title}</h3>
                 <p className="text-gray-500 text-sm mt-2 leading-relaxed">{card.body}</p>
+                <p className="text-gray-400 text-xs mt-4 pt-4 border-t border-gray-100">{card.tags}</p>
               </div>
             ))}
           </div>
@@ -577,7 +598,6 @@ export default function XoveraNpiPage() {
       >
         <div className="max-w-6xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-12 items-start">
-            {/* Left — 3/5 */}
             <div className="md:col-span-3">
               <p className="text-xs font-semibold tracking-widest uppercase text-[#F4501E]" data-gsap="fade-up">
                 BOOK YOUR DEMO
@@ -602,7 +622,6 @@ export default function XoveraNpiPage() {
               </ul>
             </div>
 
-            {/* Right — 2/5 */}
             <div className="md:col-span-2">
               <div className="bg-white rounded-2xl p-8 shadow-lg">
                 <form onSubmit={handleFormSubmit} className="space-y-4">
@@ -688,74 +707,16 @@ export default function XoveraNpiPage() {
       </section>
 
       {/* ── SECTION 13: Footer ──────────────────────────────────────────── */}
-      <footer className="bg-white border-t border-gray-100 pt-16 pb-12">
-        <div className="max-w-6xl mx-auto px-4">
-          {/* Newsletter row */}
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-12 border-b border-[#E5E5E5]">
-            <div>
-              <p className="text-sm font-semibold text-[#111111]">Get launch updates</p>
-              <p className="text-sm text-gray-500 mt-1">New gyms, new results, new features.</p>
-            </div>
-            <form
-              onSubmit={e => { e.preventDefault() }}
-              className="flex gap-2 w-full md:w-auto"
-            >
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="flex-1 md:w-64 border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#F4501E] focus:border-transparent"
-              />
-              <button
-                type="submit"
-                className="bg-[#F4501E] text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:bg-[#D94318] transition-colors whitespace-nowrap"
-              >
-                Subscribe
-              </button>
-            </form>
-          </div>
-
-          {/* 4-column link grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-12">
-            <div>
-              <p className="text-xs font-semibold text-[#111111] uppercase tracking-wider mb-3">Product</p>
-              <ul className="space-y-2">
-                {['Features', 'CRM', 'Ads', 'Integrations', 'Services', 'Get Started'].map(l => (
-                  <li key={l}><a href="#" className="text-sm text-gray-500 hover:text-black transition-colors">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#111111] uppercase tracking-wider mb-3">Solutions</p>
-              <ul className="space-y-2">
-                {['AI Receptionist', 'Widget Builder', 'AI Integrations', 'AI SDR', 'AI for Gyms'].map(l => (
-                  <li key={l}><a href="#" className="text-sm text-gray-500 hover:text-black transition-colors">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#111111] uppercase tracking-wider mb-3">Alternatives</p>
-              <ul className="space-y-2">
-                {['vs Broadly', 'vs Podium', 'vs Birdeye', 'vs Liveforce'].map(l => (
-                  <li key={l}><a href="#" className="text-sm text-gray-500 hover:text-black transition-colors">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#111111] uppercase tracking-wider mb-3">Company</p>
-              <ul className="space-y-2">
-                {['About', 'Careers', 'Help', 'Feedback'].map(l => (
-                  <li key={l}><a href="#" className="text-sm text-gray-500 hover:text-black transition-colors">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Copyright */}
-          <p className="text-xs text-gray-400 mt-12">
-            © 2025 Xovera. All rights reserved.
+      <footer className="bg-white border-t border-gray-100 py-10">
+        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <XoveraLogo />
+          <p className="text-xs text-gray-400">
+            © {new Date().getFullYear()} Xovera. All rights reserved.
           </p>
         </div>
       </footer>
+
+      <IntakeModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </div>
   )
 }
