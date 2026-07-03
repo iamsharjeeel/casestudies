@@ -25,19 +25,3 @@ body {
     animation: none;
   }
 }
-
-/* Horizontal card scroll */
-.xnpi-cards-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: #d1d5db transparent;
-}
-.xnpi-cards-scroll::-webkit-scrollbar {
-  height: 6px;
-}
-.xnpi-cards-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.xnpi-cards-scroll::-webkit-scrollbar-thumb {
-  background-color: #d1d5db;
-  border-radius: 3px;
-}

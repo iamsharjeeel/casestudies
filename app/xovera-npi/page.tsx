@@ -80,6 +80,16 @@ function OrangeChip({ icon }: { icon: React.ReactNode }) {
   )
 }
 
+// ─── Form state type ──────────────────────────────────────────────────────────
+
+interface FormData {
+  name: string
+  email: string
+  gymName: string
+  phone: string
+  leadsPerMonth: string
+}
+
 // ─── CTA button helper ────────────────────────────────────────────────────────
 
 function CTAButton({
@@ -114,7 +124,15 @@ function CTAButton({
 
 export default function XoveraNpiPage() {
   const [announcementVisible, setAnnouncementVisible] = useState(true)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
+  const [formData, setFormData] = useState<FormData>({
+    name: '',
+    email: '',
+    gymName: '',
+    phone: '',
+    leadsPerMonth: '',
+  })
 
   const openModal = () => setModalOpen(true)
 
@@ -182,6 +200,15 @@ export default function XoveraNpiPage() {
     }
   }, [])
 
+  function handleFormChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }))
+  }
+
+  function handleFormSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    openModal()
+  }
+
   // Logo list for marquee
   const logos = [
     'Mindbody', 'ABC Fitness', 'Club Automation', 'Zen Planner',
@@ -195,7 +222,7 @@ export default function XoveraNpiPage() {
       {announcementVisible && (
         <div className="relative bg-[#F4501E] text-white text-center text-sm py-2 px-10">
           <span>★ New — NPI case study: 486 leads booked in 4 weeks. ·{' '}</span>
-          <a href="#results" className="underline font-medium hover:no-underline">
+          <a href="#results" className="underline font-medium hover:no-underline" onClick={() => setMobileMenuOpen(false)}>
             Read the story →
           </a>
           <button
@@ -212,13 +239,48 @@ export default function XoveraNpiPage() {
 
       {/* ── SECTION 1: Nav ──────────────────────────────────────────────── */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-100 h-16 flex items-center">
-        <nav className="max-w-7xl mx-auto w-full px-4 md:px-8 flex items-center justify-between">
+        <nav className="max-w-7xl mx-auto w-full px-4 md:px-8 flex items-center justify-between gap-6">
           <a href="/xovera-npi" className="shrink-0">
             <XoveraLogo />
           </a>
 
-          <CTAButton onClick={openModal}>Get started</CTAButton>
+          {/* Center links — desktop */}
+          <div className="hidden md:flex items-center gap-8">
+            {['Features', 'Integrations', 'Services', 'Alternatives', 'Blog'].map(link => (
+              <a key={link} href="#" className="text-sm text-gray-600 hover:text-black transition-colors">
+                {link}
+              </a>
+            ))}
+          </div>
+
+          {/* Right actions — Get started only */}
+          <div className="flex items-center gap-3 shrink-0">
+            <CTAButton onClick={openModal}>Get started</CTAButton>
+            <button
+              onClick={() => setMobileMenuOpen(v => !v)}
+              className="md:hidden p-1 text-gray-600"
+              aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                {mobileMenuOpen
+                  ? <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>
+                  : <><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></>
+                }
+              </svg>
+            </button>
+          </div>
         </nav>
+
+        {mobileMenuOpen && (
+          <div className="absolute top-16 left-0 right-0 bg-white border-b border-gray-100 py-4 px-6 flex flex-col gap-4 md:hidden shadow-md z-50">
+            {['Features', 'Integrations', 'Services', 'Alternatives', 'Blog'].map(link => (
+              <a key={link} href="#" className="text-sm text-gray-700 hover:text-black" onClick={() => setMobileMenuOpen(false)}>
+                {link}
+              </a>
+            ))}
+          </div>
+        )}
       </header>
 
       {/* ── SECTION 2: Hero ─────────────────────────────────────────────── */}
@@ -455,90 +517,59 @@ export default function XoveraNpiPage() {
       </section>
 
       {/* ── SECTION 8: What We Built ────────────────────────────────────── */}
-      <section id="what-we-built" className="bg-[#F7F7F5] py-24 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-col lg:flex-row gap-10 lg:gap-16">
-            {/* Left — sticky intro */}
-            <div className="lg:w-[280px] shrink-0 lg:sticky lg:top-24 lg:self-start">
-              <p className="text-xs font-semibold tracking-widest uppercase text-[#F4501E]" data-gsap="fade-up">
-                SYSTEM OVERVIEW
-              </p>
-              <h2 className="text-3xl font-bold text-[#111111] mt-4 leading-tight" data-gsap="fade-up">
-                Everything we built for NPI.
-              </h2>
-              <p className="text-gray-500 mt-3 text-base leading-relaxed" data-gsap="fade-up">
-                One platform. Every touchpoint. 4 weeks.
-              </p>
-              <p className="text-[#F4501E] text-sm font-medium mt-6 hidden lg:block" data-gsap="fade-up">
-                → scroll
-              </p>
-            </div>
+      <section id="what-we-built" className="bg-[#F7F7F5] py-24">
+        <div className="max-w-6xl mx-auto px-4 text-center">
+          <p className="text-xs font-semibold tracking-widest uppercase text-[#F4501E]" data-gsap="fade-up">
+            SYSTEM OVERVIEW
+          </p>
+          <h2 className="text-3xl font-bold text-[#111111] mt-4" data-gsap="fade-up">
+            Everything we built for NPI
+          </h2>
+          <p className="text-gray-500 mt-3 text-base" data-gsap="fade-up">
+            One platform. Every touchpoint. Deployed in 4 weeks.
+          </p>
 
-            {/* Right — horizontal scroll cards */}
-            <div className="flex-1 min-w-0">
-              <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory xnpi-cards-scroll" data-gsap-group>
-                {[
-                  {
-                    num: '01',
-                    icon: <IconPipeline />,
-                    title: 'Connect your tools',
-                    body: "Linked NPI's CRM, calendar, Meta and Google Ads in one place. No developer required, live in hours.",
-                    tags: ['GHL', 'Meta', 'Google'],
-                    metric: '3 integrations',
-                  },
-                  {
-                    num: '02',
-                    icon: <IconBot />,
-                    title: 'Xovera engages every lead',
-                    body: 'Answers DMs, inbound calls, and ad clicks instantly. Qualifies, books, or routes in under 60 seconds.',
-                    tags: ['SMS', 'Voice AI', 'Web chat'],
-                    metric: '<60s reply',
-                  },
-                  {
-                    num: '03',
-                    icon: <IconCalendar />,
-                    title: 'Tours and trials get booked',
-                    body: "The AI answers membership questions, optimises for bookings, and logs directly into NPI's CRM.",
-                    tags: ['Calendar', 'CRM sync', 'Reminders'],
-                    metric: '214 booked',
-                  },
-                  {
-                    num: '04',
-                    icon: <IconChart />,
-                    title: 'You see members, not clicks',
-                    body: 'Every interaction tracked back to a booked member — so you know exactly which ads and channels fill your floor.',
-                    tags: ['Attribution', 'Dashboard', 'ROI'],
-                    metric: 'Full funnel view',
-                  },
-                ].map(card => (
-                  <div
-                    key={card.num}
-                    className="bg-white rounded-2xl p-6 border border-gray-200 text-left w-[300px] shrink-0 snap-start flex flex-col"
-                    data-gsap-card
-                  >
-                    <div className="flex items-center justify-between mb-4">
-                      <OrangeChip icon={card.icon} />
-                      <span className="text-sm font-bold text-[#F4501E]">{card.num}</span>
-                    </div>
-                    <h3 className="font-bold text-[#111111] text-lg leading-snug">{card.title}</h3>
-                    <p className="text-gray-500 text-sm mt-2 leading-relaxed flex-1">{card.body}</p>
-                    <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
-                      <div className="flex flex-wrap gap-1.5">
-                        {card.tags.map(tag => (
-                          <span
-                            key={tag}
-                            className="text-[10px] font-medium text-gray-500 bg-gray-50 border border-gray-100 rounded px-2 py-0.5"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <span className="text-xs font-semibold text-[#F4501E] whitespace-nowrap">{card.metric}</span>
-                    </div>
-                  </div>
-                ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12" data-gsap-group>
+            {[
+              {
+                num: '01',
+                icon: <IconPipeline />,
+                title: 'Connect your tools',
+                body: "Linked NPI's CRM, calendar, Meta, and Google Ads in one place. No developer required, live in hours.",
+                tags: 'GHL · Meta · Google',
+              },
+              {
+                num: '02',
+                icon: <IconBot />,
+                title: 'Xovera engages every lead',
+                body: 'Answers DMs, inbound calls, and ad clicks instantly. Qualifies, books, or routes in under 60 seconds.',
+                tags: 'SMS · Voice AI · Web chat',
+              },
+              {
+                num: '03',
+                icon: <IconCalendar />,
+                title: 'Tours and trials get booked',
+                body: "The AI answers membership questions, optimises for bookings, and logs directly into NPI's CRM.",
+                tags: 'Calendar · CRM sync · Reminders',
+              },
+              {
+                num: '04',
+                icon: <IconChart />,
+                title: 'You see members, not clicks',
+                body: 'Every interaction is tracked back to a booked member — so you know exactly which ads and channels fill your floor.',
+                tags: 'Attribution · Dashboard · ROI',
+              },
+            ].map(card => (
+              <div key={card.num} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-left" data-gsap-card>
+                <div className="flex items-center gap-3 mb-4">
+                  <OrangeChip icon={card.icon} />
+                  <span className="text-sm font-bold text-[#F4501E]">{card.num}</span>
+                </div>
+                <h3 className="font-bold text-[#111111] text-base">{card.title}</h3>
+                <p className="text-gray-500 text-sm mt-2 leading-relaxed">{card.body}</p>
+                <p className="text-gray-400 text-xs mt-4 pt-4 border-t border-gray-100">{card.tags}</p>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -559,37 +590,88 @@ export default function XoveraNpiPage() {
         </div>
       </section>
 
-      {/* ── SECTION 10: CTA ───────────────────────────────────────────── */}
+      {/* ── SECTION 10: CTA / Lead Form ─────────────────────────────────── */}
       <section
         id="cta-form"
         className="bg-[#111111] py-24"
         style={{ background: 'radial-gradient(ellipse at 30% 50%, rgba(244,80,30,0.08) 0%, transparent 60%), #111111' }}
       >
-        <div className="max-w-3xl mx-auto px-4 text-center">
-          <p className="text-xs font-semibold tracking-widest uppercase text-[#F4501E]" data-gsap="fade-up">
-            BOOK YOUR DEMO
-          </p>
-          <h2 className="text-4xl font-extrabold text-white mt-4 leading-tight" data-gsap="fade-up">
-            Your gym has the same gaps NPI had.
-          </h2>
-          <p className="text-white/60 mt-4 leading-relaxed max-w-xl mx-auto" data-gsap="fade-up">
-            In 20 minutes we&apos;ll show you Xovera answering a real lead for your gym — texting, qualifying, and booking a tour live. No slides. No pitch.
-          </p>
-          <ul className="mt-6 space-y-2 max-w-sm mx-auto text-left" data-gsap="fade-up">
-            {[
-              'Free while in beta — no card required',
-              'Live in an afternoon, no new software to learn',
-              'Running across Australia and the US',
-            ].map(item => (
-              <li key={item} className="flex gap-3 text-white/70 text-sm">
-                <span className="text-[#F4501E] shrink-0">•</span>
-                {item}
-              </li>
-            ))}
-          </ul>
-          <CTAButton onClick={openModal} variant="inline" className="mt-8">
-            Book my demo →
-          </CTAButton>
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-12 items-start">
+            <div className="md:col-span-3">
+              <p className="text-xs font-semibold tracking-widest uppercase text-[#F4501E]" data-gsap="fade-up">
+                BOOK YOUR DEMO
+              </p>
+              <h2 className="text-4xl font-extrabold text-white mt-4 leading-tight" data-gsap="fade-up">
+                Your gym has the same gaps NPI had.
+              </h2>
+              <p className="text-white/60 mt-4 leading-relaxed" data-gsap="fade-up">
+                In 20 minutes we&apos;ll show you Xovera answering a real lead for your gym — texting, qualifying, and booking a tour live. No slides. No pitch.
+              </p>
+              <ul className="mt-6 space-y-2" data-gsap="fade-up">
+                {[
+                  'Free while in beta — no card required',
+                  'Live in an afternoon, no new software to learn',
+                  'Running across Australia and the US',
+                ].map(item => (
+                  <li key={item} className="flex gap-3 text-white/70 text-sm">
+                    <span className="text-[#F4501E] shrink-0">•</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="md:col-span-2">
+              <div className="bg-white rounded-2xl p-8 shadow-lg">
+                <form onSubmit={handleFormSubmit} className="space-y-4">
+                  {[
+                    { label: 'Your name', name: 'name', type: 'text', placeholder: 'Jane Smith' },
+                    { label: 'Work email', name: 'email', type: 'email', placeholder: 'jane@yourgym.com' },
+                    { label: 'Gym / studio name', name: 'gymName', type: 'text', placeholder: 'Peak Performance Studio' },
+                    { label: 'Phone', name: 'phone', type: 'tel', placeholder: '+1 555 000 0000' },
+                  ].map(field => (
+                    <div key={field.name}>
+                      <label className="block text-sm text-gray-600 mb-1 font-medium">{field.label}</label>
+                      <input
+                        type={field.type}
+                        name={field.name}
+                        placeholder={field.placeholder}
+                        value={formData[field.name as keyof FormData]}
+                        onChange={handleFormChange}
+                        className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#F4501E] focus:border-transparent transition"
+                      />
+                    </div>
+                  ))}
+
+                  <div>
+                    <label className="block text-sm text-gray-600 mb-1 font-medium">How many leads per month</label>
+                    <select
+                      name="leadsPerMonth"
+                      value={formData.leadsPerMonth}
+                      onChange={handleFormChange}
+                      className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F4501E] focus:border-transparent transition bg-white"
+                    >
+                      <option value="">Select range</option>
+                      <option value="<50">&lt;50</option>
+                      <option value="50-200">50–200</option>
+                      <option value="200+">200+</option>
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full bg-[#F4501E] text-white font-semibold py-3 rounded-lg hover:bg-[#D94318] transition-colors text-sm mt-2"
+                  >
+                    Book my demo →
+                  </button>
+                </form>
+                <p className="text-xs text-gray-400 text-center mt-3">
+                  We&apos;ll only follow up about your demo request.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
